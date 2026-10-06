@@ -1,0 +1,37 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local/runtime artifacts
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
+
+# Generated release artifacts and deploy outputs (never track compressed payloads)
+/assets/artifacts/
+/dist/
+
+# Large generated/deployment-only image copies
+/showcase-public/assets/images/
+/assets/full-resolution/
+/release-assets/
+*.tar.gz
+*.tgz
+*.zip
+
+# Do not track environment-specific symlinks or generated artifacts
+/images
+/selected-final/sets
