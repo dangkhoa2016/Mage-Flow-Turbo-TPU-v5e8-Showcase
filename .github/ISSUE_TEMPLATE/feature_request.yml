@@ -1,0 +1,31 @@
+name: Feature request / Đề xuất tính năng
+description: Propose a focused improvement / Đề xuất một cải tiến có phạm vi rõ ràng
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation / Vấn đề hoặc động lực
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change / Thay đổi đề xuất
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence impact / Tác động evidence
+      options:
+        - No evidence impact / Không ảnh hưởng evidence
+        - Reviewer-facing metadata only / Chỉ metadata reviewer-facing
+        - Raw or execution evidence affected / Ảnh hưởng raw hoặc execution evidence
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Suggested validation / Validation đề xuất

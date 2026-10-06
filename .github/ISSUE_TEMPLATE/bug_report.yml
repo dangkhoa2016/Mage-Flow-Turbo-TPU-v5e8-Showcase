@@ -1,0 +1,39 @@
+name: Bug report / Báo lỗi
+description: Report a reproducible showcase, evidence, or validation defect / Báo lỗi showcase, evidence hoặc validation có thể tái hiện
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a reproducible problem. / Cảm ơn bạn đã báo cáo một vấn đề có thể tái hiện.
+  - type: input
+    id: area
+    attributes:
+      label: Affected area / Khu vực bị ảnh hưởng
+      placeholder: "UI, set 06, evidence path, i18n, validation..."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior / Hành vi thực tế
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / Hành vi mong đợi
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps / Các bước tái hiện
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / Môi trường
+      description: Browser, OS, commit, URL, or relevant file path. Never include secrets. / Không đưa secret.

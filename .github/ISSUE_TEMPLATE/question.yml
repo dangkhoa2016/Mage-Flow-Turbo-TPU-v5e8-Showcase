@@ -1,0 +1,23 @@
+name: Question / Câu hỏi
+description: Ask about usage, provenance, or repository structure / Hỏi về cách dùng, provenance hoặc cấu trúc repository
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: input
+    id: context
+    attributes:
+      label: Relevant set/file / Set hoặc file liên quan
+      placeholder: "set 06, docs/EVIDENCE.md, showcase-public/..."
+  - type: textarea
+    id: question
+    attributes:
+      label: Question / Câu hỏi
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy / Riêng tư
+      options:
+        - label: I have not included credentials, tokens, or private data. / Tôi không đưa credential, token hoặc dữ liệu riêng tư.
+          required: true

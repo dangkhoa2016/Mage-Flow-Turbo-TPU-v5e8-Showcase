@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security / Bảo mật
+    url: mailto:i.am@dangkhoa.dev
+    about: Report sensitive security issues privately / Báo cáo vấn đề bảo mật riêng tư

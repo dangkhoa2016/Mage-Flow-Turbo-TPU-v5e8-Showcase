@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-integrity:
+    name: Repository and showcase integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate bilingual Markdown pairs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          roots = [Path('.'), Path('docs'), Path('.github'), Path('showcase-public/evidence')]
+          missing = []
+          for root in roots:
+              if not root.exists():
+                  continue
+              for path in root.glob('*.md'):
+                  if path.name.endswith('.vi.md') or path.name == 'LICENSE':
+                      continue
+                  vi = path.with_name(path.stem + '.vi.md')
+                  if not vi.exists():
+                      missing.append(f'{path} -> {vi}')
+                      continue
+                  en_text = path.read_text(encoding='utf-8')
+                  vi_text = vi.read_text(encoding='utf-8')
+                  if 'Language / Ngôn ngữ' not in en_text or 'Language / Ngôn ngữ' not in vi_text:
+                      missing.append(f'language switch missing: {path} / {vi}')
+          if missing:
+              raise SystemExit('\n'.join(missing))
+          print('Bilingual Markdown pairs: PASS')
+          PY
+
+      - name: Validate publication hygiene
+        shell: bash
+        run: |
+          test -f LICENSE
+          grep -F 'Đăng Khoa <i.am@dangkhoa.dev>' LICENSE
+          if git ls-files | grep -E '^showcase-public/assets/images/.*\.png$'; then
+            echo 'Full-resolution deployment PNGs must not be tracked' >&2
+            exit 1
+          fi
+          if git ls-files | grep -E '^(assets/artifacts/|dist/)'; then
+            echo 'Generated release archives and hydrated site must not be tracked' >&2
+            exit 1
+          fi
+          if git ls-files | grep -E '^(images|selected-final/sets)$'; then
+            echo 'Generated local symlink paths must not be tracked' >&2
+            exit 1
+          fi
+          echo 'Publication hygiene: PASS'
+
+      - name: Parse JSON when showcase data is present
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          paths = list(Path('showcase-public').rglob('*.json')) if Path('showcase-public').exists() else []
+          for path in paths:
+              json.loads(path.read_text(encoding='utf-8'))
+          print(f'JSON parse: PASS ({len(paths)} files)')
+          PY
+
+      - name: Verify and assemble checksum-pinned publication
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOWCASE_CI_OUTPUT: ${{ runner.temp }}/mage-flow-site
+        run: |
+          python3 tools/ci_publication.py
+
+      - name: Run public showcase and artifact contract tests
+        shell: bash
+        run: |
+          if [ -f showcase-public/data/showcase.json ]; then
+            python3 -m unittest discover -s tests -p 'test_*.py' -q
+          else
+            SHOWCASE_PUBLIC_ROOT="$RUNNER_TEMP/mage-flow-site" \
+              python3 -m unittest discover -s tests -p 'test_*.py' -q
+          fi
+
+      - name: Check JavaScript syntax when source package is present
+        shell: bash
+        run: |
+          if [ -f showcase-public/app.js ]; then
+            node --check showcase-public/app.js
+          fi
+
+      - name: Git whitespace and history integrity
+        shell: bash
+        run: |
+          git diff --check
+          git show --check --oneline HEAD >/dev/null
+          git fsck --full --no-reflogs
