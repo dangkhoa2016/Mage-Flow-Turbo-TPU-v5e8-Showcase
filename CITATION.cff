@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this showcase, please cite the repository."
+title: "Mage-Flow-Turbo TPU v5e-8 Showcase"
+type: software
+authors:
+  - given-names: "Đăng"
+    family-names: "Khoa"
+    email: "i.am@dangkhoa.dev"
+repository-code: "https://github.com/dangkhoa2016/Mage-Flow-Turbo-TPU-v5e8-Showcase"
+license: MIT
